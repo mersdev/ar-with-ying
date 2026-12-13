@@ -1,7 +1,7 @@
 name: Build, Pages and npm
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   release:
     types: [published]
@@ -51,13 +51,13 @@ jobs:
           path: dist/arwithying-*.tgz
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
 
   pages:
     needs: build
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -72,7 +72,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'release' || (github.ref == 'refs/heads/master' && inputs.publish)
+    if: github.event_name == 'release' || (github.ref == 'refs/heads/main' && inputs.publish)
     runs-on: ubuntu-latest
     permissions:
       contents: read
