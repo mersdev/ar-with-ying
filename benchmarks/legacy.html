@@ -1,0 +1,40 @@
+<body>
+  loading
+  <script type="module">
+    import { Controller } from "../.tools/package/dist/mindar-image.prod.js";
+    try {
+      const im = new Image();
+      await new Promise((resolve, reject) => {
+        im.onload = resolve;
+        im.onerror = reject;
+        im.src = "../examples/test-card.png";
+      });
+      const c = document.createElement("canvas");
+      c.width = 540;
+      c.height = 960;
+      c.getContext("2d").drawImage(im, 0, 0, 540, 960);
+      const t = performance.now(),
+        ar = new Controller({ inputWidth: 540, inputHeight: 960 });
+      await ar.addImageTargets("../.tools/card.mind");
+      let pose,
+        times = [],
+        init = performance.now() - t;
+      for (let i = 0; i < 31; i++) {
+        const start = performance.now();
+        pose = pose
+          ? await ar.trackUpdate(pose, await ar.track(c, pose, 0))
+          : (await ar.match((await ar.detect(c)).featurePoints, 0))
+              .modelViewTransform;
+        times.push(Math.round(performance.now() - start));
+        document.body.innerText = JSON.stringify({
+          init,
+          times,
+          pose,
+          heap: performance.memory?.usedJSHeapSize,
+        });
+      }
+    } catch (e) {
+      document.body.innerText = e.stack;
+    }
+  </script>
+</body>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AR with Ying · Solar Atlas field guide</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong>✴ &nbsp; AR with Ying</strong>
+      <nav>
+        <a href="#guide">Tutorial</a><a href="#sdk">SDK</a
+        ><a href="https://github.com/mersdev/ar-with-ying">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <small>FIELD GUIDE &nbsp; / &nbsp; 01 &nbsp; · &nbsp; WEB AR</small>
+          <h1>Put the solar system on your desk.</h1>
+          <p>
+            Explore eight planets in 3D. Then turn a printed picture into a
+            launchpad for augmented reality, right in your browser.
+          </p>
+          <a class="cta" href="./example/">Explore Solar Atlas ↗</a>
+          <a href="#guide">Build your own ↓</a>
+        </div>
+        <figure>
+          <a href="./example/marker.png"
+            ><img
+              src="./example/marker.png"
+              alt="Printable marker featuring a rocket, Saturn and a hilltop observatory"
+          /></a>
+          <figcaption>
+            FIG. 01 &nbsp; / &nbsp;
+            <a download href="./example/marker.png">Download marker ↓</a>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="guide">
+        <small>01 &nbsp; / &nbsp; TRY IT</small>
+        <h2>From paper to planets</h2>
+        <ol>
+          <li>
+            <b>Prepare the marker.</b> Print the
+            <a href="./example/marker.png">square illustration</a> on matte
+            paper or open it on another screen. Keep all four corners visible.
+          </li>
+          <li>
+            <b>Open <a href="./example/">Solar Atlas</a> on your phone.</b> Drag
+            to orbit. Tap Mars or its name to see a floating field note. Pinch,
+            scroll or use + and − to zoom. Choose Solar system to return. Pause
+            motion for a closer look.
+          </li>
+          <li>
+            <b>Choose Start AR.</b> Allow camera access and aim at the
+            illustration in even light. Move closer if it looks small. If
+            tracking drops, reduce glare and show the whole square again. Exit
+            AR returns to the 3D view.
+          </li>
+        </ol>
+        <p>
+          Sizes and orbits are illustrative. Explore
+          <a href="https://science.nasa.gov/solar-system/planets/"
+            >NASA’s planet guide</a
+          >
+          for real measurements.
+        </p>
+      </section>
+      <section>
+        <small>02 &nbsp; / &nbsp; MAKE A MARKER</small>
+        <h2>Use your own picture</h2>
+        <p>
+          Choose a sharp PNG or JPEG with different shapes in each corner. Avoid
+          repeating patterns, empty borders and reflections. Flatten
+          transparency and save it upright.
+        </p>
+        <ol>
+          <li>
+            Open the <a href="./apps/compiler/">marker compiler</a>. Choose your
+            image and inspect the highlighted features. If they cluster in one
+            area, try a more detailed picture.
+          </li>
+          <li>
+            Download the compiled <code>.ying</code> file. Print the original
+            image. The file tells the tracker what to look for.
+          </li>
+          <li>
+            In Solar Atlas choose <b>Upload</b>, select your image or .ying
+            file, then start AR. Reload to restore the rocket. The
+            <a href="./studio.html">tracking studio</a> also lets you replay a
+            recording locally.
+          </li>
+        </ol>
+        <p>
+          Sample files &nbsp;
+          <a href="./example/marker.ying" download>Target</a> ·
+          <a href="./example/solar.glb" download>3D model</a> ·
+          <a href="https://github.com/mersdev/ar-with-ying/tree/master/example"
+            >Forma and viewer source</a
+          >
+        </p>
+      </section>
+      <section id="sdk">
+        <small>03 &nbsp; / &nbsp; SDK v{{version}}</small>
+        <h2>Build a web AR scene</h2>
+        <p>
+          Use HTTPS or localhost. Save this as index.html beside your
+          poster.ying. The import map loads the browser modules without a build
+          step.
+        </p>
+        <pre>
+&lt;style&gt;body { margin: 0; height: 100dvh }&lt;/style&gt;
+&lt;button id="start"&gt;Start camera&lt;/button&gt;
+&lt;script type="importmap"&gt;
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "arwithying/three":"https://mersdev.github.io/ar-with-ying/sdk/three/index.js"
+}}
+&lt;/script&gt;
+&lt;script type="module"&gt;
+import { ImageAR } from "arwithying/three"
+import { Mesh, BoxGeometry, MeshNormalMaterial } from "three"
+const ar = new ImageAR({ container: document.body, targets: "./poster.ying" })
+const anchor = ar.addAnchor(0)
+const cube = new Mesh(new BoxGeometry(.2,.2,.2), new MeshNormalMaterial())
+anchor.group.add(cube)
+anchor.on("found", () => console.log("Visible"))
+anchor.on("lost", () => console.log("Out of view"))
+anchor.on("click", () => cube.rotation.y += .5)
+document.querySelector("#start").onclick = async event => {
+  event.target.hidden = true
+  await ar.start()
+}
+addEventListener("pagehide", () => ar.dispose())
+&lt;/script&gt;</pre>
+        <p>
+          One unit equals the width of the picture. The center is the origin.
+          Positive Y goes up and positive Z points toward you. Pass an array of
+          targets and use their zero-based positions as anchor IDs.
+        </p>
+        <details>
+          <summary>Install with npm or load from a CDN</summary>
+          <pre>npm install arwithying three</pre>
+          <p>
+            For a versioned CDN import, replace the hosted SDK
+            base with
+            <code>https://cdn.jsdelivr.net/npm/arwithying@{{version}}/</code>.
+            Use index.js for core, three/index.js for Three and aframe/index.js
+            for A-Frame. Keep worker and WASM files alongside the modules. Serve
+            WASM as application/wasm.
+          </p>
+        </details>
+        <details>
+          <summary>Compile an upload and process individual frames</summary>
+          <pre>
+import { loadMarker, compile, Tracker } from "arwithying"
+const targets = await loadMarker(input.files[0])
+// For raw pixels instead, use await compile(referenceImageData)
+const tracker = new Tracker({ targets })
+await tracker.start()
+const frame = await tracker.process(cameraImageData)
+for (const hit of frame.hits) console.log(hit.matrix, hit.corners)
+tracker.stop()</pre>
+          <p>
+            Use a file input for input and ImageData from a canvas for
+            cameraImageData. Each call transfers its pixel buffer. Await each
+            frame. The tracker calls decode internally to turn raw engine output
+            into hits.
+          </p>
+        </details>
+        <details>
+          <summary>Capture, replay and switch cameras</summary>
+          <pre>
+import { Camera } from "arwithying"
+const camera = new Camera({ container: document.body, targets: "./poster.ying" })
+camera.addEventListener("frame", e => console.log(e.detail.hits))
+camera.addEventListener("error", e => console.error(e.detail))
+await camera.start()</pre>
+          <p>
+            Add <code>recording: file</code> to loop a video. Use
+            <code>await camera.switchCamera()</code> for live capture and
+            <code>camera.stop()</code> to release it. Three adapters also
+            provide dispose(). Free your own geometries and materials
+            separately.
+          </p>
+        </details>
+        <details>
+          <summary>Attach a model to a face</summary>
+          <p>
+            Run npm run face in the repository and serve public/face on your
+            site at /face/. Replace glasses with your Three object.
+          </p>
+          <pre>
+import { FaceAR } from "arwithying/three"
+const face = new FaceAR({ container: document.body })
+face.addAnchor(168).group.add(glasses)
+face.addEventListener("frame", e => console.log(e.detail.expressions))
+await face.start()</pre>
+          <p>
+            For landmarks without rendering, use new Tracker({}) and process
+            frames as above.
+          </p>
+        </details>
+        <details>
+          <summary>Register an A-Frame marker</summary>
+          <p>
+            Call register before initializing a transparent scene with a fixed
+            camera. Place the entity directly inside the scene.
+          </p>
+          <pre>
+import { register } from "arwithying/aframe"
+register(AFRAME)
+
+&lt;a-entity ying-target="src: ./poster.ying; index: 0"&gt;
+  &lt;a-box scale=".2 .2 .2"&gt;&lt;/a-box&gt;
+&lt;/a-entity&gt;</pre>
+        </details>
+      </section>
+    </main>
+    <footer>
+      AR with Ying &nbsp; / &nbsp; <a href="./example/">Launch Solar Atlas ↗</a>
+    </footer>
+  </body>
+</html>

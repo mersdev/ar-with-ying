@@ -1,0 +1,52 @@
+import { cpSync, readFileSync, writeFileSync, renameSync } from "node:fs";
+import { build } from "esbuild";
+
+const read = (path) => readFileSync(path, "utf8");
+const sdk = JSON.parse(read("dist/sdk/package.json"));
+const rewrite = (path, transform) => writeFileSync(path, transform(read(path)));
+renameSync("dist/index.html", "dist/studio.html");
+rewrite("dist/studio.html", (html) =>
+  html
+    .replace('href="/apps/compiler/"', 'href="./apps/compiler/"')
+    .replace('href="/benchmarks/"', 'href="./benchmarks/"'),
+);
+rewrite("dist/apps/compiler/index.html", (html) =>
+  html.replace('href="/"', 'href="../../studio.html"'),
+);
+cpSync("tutorial", "dist", { recursive: true });
+cpSync("example", "dist/example", { recursive: true });
+cpSync("node_modules/three/LICENSE", "dist/vendor/three-LICENSE.txt");
+cpSync(
+  "node_modules/three/build/three.module.min.js",
+  "dist/vendor/three.module.js",
+);
+cpSync(
+  "node_modules/three/build/three.core.min.js",
+  "dist/vendor/three.core.min.js",
+);
+await build({
+  entryPoints: ["node_modules/three/examples/jsm/loaders/GLTFLoader.js"],
+  outfile: "dist/vendor/GLTFLoader.js",
+  bundle: true,
+  format: "esm",
+  external: ["three"],
+  minify: true,
+});
+rewrite("dist/example/index.html", (html) =>
+  html
+    .replace(
+      "https://mersdev.github.io/ar-with-ying/sdk/index.js",
+      "../sdk/index.js",
+    )
+    .replace(
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "../vendor/three.module.js",
+    )
+    .replace(
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js",
+      "../vendor/GLTFLoader.js",
+    ),
+);
+rewrite("dist/index.html", (html) =>
+  html.replaceAll("{{version}}", sdk.version),
+);

@@ -1,0 +1,46 @@
+<!doctype html>
+<title>A-Frame fixture check</title>
+<script src="../.tools/aframe.min.js"></script>
+<body>
+  <output>Loading</output>
+  <script type="module">
+    import { register } from "arwithying/aframe";
+    const status = document.querySelector("output");
+    try {
+      register(window.AFRAME);
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = "/examples/test-card.png";
+      });
+      const c = document.createElement("canvas");
+      c.width = 540;
+      c.height = 960;
+      const ctx = c.getContext("2d");
+      navigator.mediaDevices.getUserMedia = async () => {
+        const stream = c.captureStream(24);
+        const timer = setInterval(() => {
+          if (stream.active) ctx.drawImage(image, 0, 0, 540, 960);
+          else clearInterval(timer);
+        }, 40);
+        return stream;
+      };
+      const scene = document.createElement("a-scene");
+      const entity = document.createElement("a-entity");
+      entity.addEventListener("found", () => {
+        status.value = "Found";
+        setTimeout(() => entity.removeAttribute("ying-target"), 500);
+      });
+      entity.addEventListener(
+        "ying-error",
+        (e) => (status.value = String(e.detail.error)),
+      );
+      entity.setAttribute("ying-target", "src: /examples/card.ying");
+      scene.append(entity);
+      document.body.append(scene);
+    } catch (e) {
+      status.value = String(e);
+    }
+  </script>
+</body>

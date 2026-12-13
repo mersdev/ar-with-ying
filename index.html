@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AR with Ying</title>
+  <link rel="stylesheet" href="/apps/style.css" />
+  <main>
+    <header>
+      YING / AR
+      <a href="/apps/compiler/">Compile target ↗</a>
+    </header>
+    <h1>Tracking studio</h1>
+    <section id="stage"></section>
+    <nav>
+      <button id="sample">Replay sample</button>
+      <button id="live">Start camera</button>
+      <button id="face">Face mesh</button>
+      <button id="flip">Flip</button>
+      <button id="stop">Stop</button>
+    </nav>
+    <div class="picker"></div>
+    <label>
+      Replay recording
+      <input id="recording" type="file" accept="video/*" />
+    </label>
+    <p role="status">Ready</p>
+
+    <a href="/benchmarks/">Benchmark</a>
+  </main>
+  <script type="module" src="/apps/playground/main.ts"></script>
+</html>

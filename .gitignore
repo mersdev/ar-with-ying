@@ -1,0 +1,11 @@
+.tools/
+.codegraph/
+node_modules/
+target/
+dist/
+packages/sdk/wasm/
+*.swp
+.DS_Store
+public/face/
+/artifacts/
+/docs/WhatsApp Video *.mp4

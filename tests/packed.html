@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>SDK smoke test</title>
+<body>
+  Testing…
+  <script type="module">
+    import { compile, loadMarker, Tracker } from "./sdk/index.js";
+    async function load(url, w, h) {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, w, h);
+      return ctx.getImageData(0, 0, w, h);
+    }
+    try {
+      const bytes = await compile(await load("./card.png", 674, 372));
+      const file = async (name) =>
+        new File([await (await fetch(name)).blob()], name);
+      const png = await loadMarker(await file("card.png"));
+      const binary = await loadMarker(await file("card.ying"));
+      const canvas = document.createElement("canvas");
+      canvas.width = 674;
+      canvas.height = 372;
+      canvas
+        .getContext("2d")
+        .putImageData(await load("./card.png", 674, 372), 0, 0);
+      const jpeg = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.95),
+      );
+      await loadMarker(new File([jpeg], "poster.jpg", { type: "image/jpeg" }));
+      if (!png.every((b, i) => b === bytes[i]) || png.length !== bytes.length)
+        throw Error("Image upload differs from direct compilation");
+      for (const bad of ["empty.ying", "empty.png", "invalid.txt"]) {
+        const accepted = await loadMarker(new File([], bad)).then(
+          () => true,
+          () => false,
+        );
+        if (accepted) throw Error("Accepted " + bad);
+      }
+      const tracker = new Tracker({ targets: [png, binary] });
+      await tracker.start();
+      const f = await tracker.process(await load("./test-card.png", 540, 960));
+      tracker.stop();
+      if (f.hits.length !== 2 || Math.abs(f.hits[0].corners[0] - 157) > 8)
+        throw Error("Target mismatch");
+      const tested = ["RGBA"];
+      if (typeof VideoFrame !== "undefined") {
+        const { data } = await load("./test-card.png", 540, 960);
+        const planes = new Uint8Array(540 * 960 * 1.5).fill(128);
+        for (let i = 0; i < 540 * 960; i++)
+          planes[i] =
+            (54 * data[i * 4] + 183 * data[i * 4 + 1] + 19 * data[i * 4 + 2]) >>
+            8;
+        for (const format of ["I420", "NV12"]) {
+          await tracker.start();
+          try {
+            const frame = new VideoFrame(planes, {
+              format,
+              codedWidth: 540,
+              codedHeight: 960,
+              timestamp: 0,
+            });
+            const y = await tracker.process(frame);
+            if (
+              y.hits.length !== 2 ||
+              y.hits[0].corners.some(
+                (x, i) => Math.abs(x - f.hits[0].corners[i]) > 0.01,
+              )
+            )
+              throw Error("Pose mismatch for " + format);
+            tested.push(format);
+          } finally {
+            tracker.stop();
+          }
+        }
+      }
+      document.body.textContent =
+        "Passed " +
+        tested.join(", ") +
+        " · " +
+        bytes.length +
+        " bytes · " +
+        f.hits.length +
+        " targets";
+    } catch (e) {
+      document.body.textContent = String(e);
+    }
+  </script>
+</body>

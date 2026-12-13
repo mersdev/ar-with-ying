@@ -1,0 +1,81 @@
+<!doctype html><title>Acquisition checks</title>
+<body>
+  Testing
+  <script type="module">
+    import { Tracker } from "arwithying";
+    import target from "../examples/card.ying?url";
+    import card from "../examples/card.png";
+    import face from "../examples/face1.jpeg";
+    const load = async (url) => {
+      const im = new Image();
+      await new Promise((resolve, reject) => {
+        im.onload = resolve;
+        im.onerror = reject;
+        im.src = url;
+      });
+      return im;
+    };
+    const [im, other] = await Promise.all([load(card), load(face)]);
+    const c = document.createElement("canvas"),
+      ctx = c.getContext("2d", { willReadFrequently: true });
+    c.width = 540;
+    c.height = 960;
+    const results = [];
+    for (const [width, angle, source = im] of [
+      [120, 0],
+      [180, 0],
+      [240, 0],
+      [320, 0],
+      [400, 0],
+      [500, 0],
+      [320, 30],
+      [320, 75],
+      [320, 180],
+      [320, 0, other],
+    ]) {
+      const tracker = new Tracker({ targets: target });
+      try {
+        await tracker.start();
+        ctx.fillStyle = "#222";
+        ctx.fillRect(0, 0, 540, 960);
+        ctx.save();
+        ctx.translate(270, 480);
+        ctx.rotate((angle * Math.PI) / 180);
+        const h = (width * source.height) / source.width;
+        ctx.drawImage(source, -width / 2, -h / 2, width, h);
+        const expected = [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ].map(([x, y]) =>
+          ctx
+            .getTransform()
+            .transformPoint({ x: (x * width) / 2, y: (y * h) / 2 }),
+        );
+        ctx.restore();
+        const hit = (await tracker.process(ctx.getImageData(0, 0, 540, 960)))
+          .hits[0];
+        const error = hit
+          ? Math.max(
+              ...expected.map(({ x, y }, i) =>
+                Math.hypot(x - hit.corners[2 * i], y - hit.corners[2 * i + 1]),
+              ),
+            )
+          : null;
+        results.push([
+          width,
+          angle,
+          source === im ? "card" : "negative",
+          error === null ? null : Math.round(error * 10) / 10,
+        ]);
+      } finally {
+        tracker.stop();
+      }
+    }
+    const passed = results.every(([, , kind, error]) =>
+      kind === "negative" ? error === null : error !== null && error < 15,
+    );
+    document.body.innerText = JSON.stringify({ passed, results });
+  </script>
+</body>

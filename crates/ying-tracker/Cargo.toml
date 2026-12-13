@@ -1,0 +1,15 @@
+[package]
+name="ying-tracker"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[dependencies]
+ying-core.workspace=true
+nalgebra.workspace=true
+[dev-dependencies]
+ying-compiler.workspace=true
+image.workspace=true
+criterion="0.5"
+[[bench]]
+name="tracking"
+harness=false

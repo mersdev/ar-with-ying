@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8" /><title>OpenCV LK reference</title>
+<body>
+  Loading OpenCV…<canvas width="540" height="960"></canvas>
+  <script src="../.tools/opencv.js"></script>
+  <script>
+    async function bench() {
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = "../examples/test-card.png";
+      });
+      const c = document.querySelector("canvas");
+      c.getContext("2d").drawImage(img, 0, 0, 540, 960);
+      const rgba = cv.imread(c),
+        g = new cv.Mat(),
+        a = new cv.Mat(),
+        b = new cv.Mat(),
+        status = new cv.Mat(),
+        err = new cv.Mat();
+      cv.cvtColor(rgba, g, cv.COLOR_RGBA2GRAY);
+      cv.goodFeaturesToTrack(g, a, 48, 0.01, 7);
+      const times = [];
+      for (let i = 0; i < 101; i++) {
+        const start = performance.now();
+        cv.calcOpticalFlowPyrLK(g, g, a, b, status, err, new cv.Size(9, 9), 2);
+        if (i) times.push(performance.now() - start);
+      }
+      document.body.textContent = JSON.stringify({
+        points: a.rows,
+        medianLK: times.sort((a, b) => a - b)[50],
+      });
+      for (const m of [rgba, g, a, b, status, err]) m.delete();
+    }
+    const timer = setInterval(() => {
+      if (window.cv?.Mat) {
+        clearInterval(timer);
+        bench().catch((e) => (document.body.textContent = String(e)));
+      }
+    }, 100);
+  </script>
+</body>

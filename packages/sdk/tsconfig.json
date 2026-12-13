@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "declaration": true, "rootDir": "." },
+  "include": ["**/*.ts"],
+  "exclude": ["face/worker.ts"]
+}

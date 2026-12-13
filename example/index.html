@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Solar Atlas · AR with Ying</title>
+    <link rel="stylesheet" href="./atlas.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/GLTFLoader": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js",
+          "arwithying": "https://mersdev.github.io/ar-with-ying/sdk/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="sky"></div>
+    <header>
+      <a href="../" aria-label="Back to tutorial"
+        >↖ <span>AR with Ying</span></a
+      >
+      <div>
+        <a href="./marker.png" target="_blank">Marker ↗</a
+        ><button onclick="document.getElementById('custom').click()">
+          Upload</button
+        ><input
+          hidden
+          id="custom"
+          type="file"
+          accept="image/png,image/jpeg,.ying"
+        /><button id="ar">Start AR</button>
+      </div>
+    </header>
+    <main>
+      <div id="intro">
+        <small>FIELD GUIDE &nbsp; / &nbsp; 01</small>
+        <h1>Solar Atlas</h1>
+        <p>Choose a planet to explore.</p>
+      </div>
+      <div id="labels"></div>
+      <section id="card" hidden>
+        <small id="number"></small>
+        <h2></h2>
+        <p></p>
+        <button id="back">← Solar system</button>
+      </section>
+      <div id="tools">
+        <button id="in" aria-label="Zoom in">+</button
+        ><button id="out" aria-label="Zoom out">−</button
+        ><button id="pause" aria-label="Pause motion">Ⅱ</button>
+      </div>
+    </main>
+    <footer>
+      <div role="status">Loading the solar system…</div>
+      <nav aria-label="Select a planet"></nav>
+      <div class="fine">Illustrative sizes, distances and orbital speeds</div>
+    </footer>
+    <script type="module" src="./atlas.js"></script>
+  </body>
+</html>

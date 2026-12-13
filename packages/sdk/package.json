@@ -1,0 +1,33 @@
+{
+  "name": "arwithying",
+  "version": "0.1.1",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts",
+    "./three": "./three/index.ts",
+    "./aframe": "./aframe/index.ts"
+  },
+  "peerDependencies": {
+    "three": ">=0.180.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  },
+  "description": "Natural image and face tracking for the web with Rust, WebAssembly and Three.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mersdev/ar-with-ying.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://mersdev.github.io/ar-with-ying/",
+  "keywords": [
+    "webar",
+    "wasm",
+    "image-tracking",
+    "threejs",
+    "augmented-reality"
+  ]
+}

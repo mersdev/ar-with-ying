@@ -1,0 +1,11 @@
+[package]
+name="ying-wasm"
+version="0.1.0"
+edition="2021"
+license="MIT"
+[dependencies]
+ying-compiler.workspace=true
+ying-tracker.workspace=true
+wasm-bindgen="=0.2.114"
+[lib]
+crate-type=["cdylib"]

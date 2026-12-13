@@ -1,0 +1,58 @@
+<!doctype html><title>Three adapter check</title>
+<body>
+  Testing…
+  <script type="module">
+    import { ImageAR, FaceAR } from "arwithying/three";
+    import { Tracker } from "arwithying";
+    import card from "../examples/card.ying?url";
+    import image from "../examples/test-card.png";
+    import face from "../examples/face1.jpeg";
+    async function test(isFace) {
+      const options = isFace ? {} : { targets: card };
+      const tracker = new Tracker(options);
+      const photo = new Image();
+      await Promise.all([
+        tracker.start(),
+        new Promise((resolve, reject) => {
+          photo.onload = resolve;
+          photo.onerror = reject;
+          photo.src = isFace ? face : image;
+        }),
+      ]);
+      const c = document.createElement("canvas");
+      c.width = 540;
+      c.height = isFace ? 540 : 960;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(photo, 0, 0, c.width, c.height);
+      const f = await tracker.process(
+        ctx.getImageData(0, 0, c.width, c.height),
+      );
+      tracker.stop();
+      const ar = new (isFace ? FaceAR : ImageAR)({
+        container: document.body,
+        ...options,
+      });
+      const anchor = ar.addAnchor(isFace ? 168 : 0);
+      let events = "";
+      anchor.on("found", () => (events += "found"));
+      anchor.on("lost", () => (events += "lost"));
+      ar.dispatchEvent(new CustomEvent("frame", { detail: f }));
+      ar.renderer.render(ar.scene, ar.camera);
+      if (
+        !anchor.group.visible ||
+        !anchor.group.matrix.elements.every(Number.isFinite) ||
+        (isFace && !ar.mesh.visible)
+      )
+        throw Error("Missing pose");
+      ar.dispose();
+      if (events !== "foundlost") throw Error(events);
+    }
+    try {
+      await test(false);
+      await test(true);
+      document.body.textContent = "Passed image and face rendering";
+    } catch (e) {
+      document.body.textContent = String(e);
+    }
+  </script>
+</body>

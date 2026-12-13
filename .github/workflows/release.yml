@@ -1,0 +1,89 @@
+name: Build, Pages and npm
+on:
+  push:
+    branches: [master]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the current SDK version to npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install the matching Rust and wasm-bindgen versions
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.92.0
+          mkdir -p .tools
+          curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.114/wasm-bindgen-0.2.114-x86_64-unknown-linux-musl.tar.gz -o .tools/bind.gz
+          echo "ce21be002bdbc22ede2a5cf250cb801d2106956fc3c529c75d9452729db3490c  .tools/bind.gz" | sha256sum -c -
+          tar -xzf .tools/bind.gz --strip-components=1 -C .tools
+      - run: npm ci
+      - run: cargo test --workspace --locked
+        env:
+          CARGO_HOME: ${{ github.workspace }}/.tools/cargo
+      - run: npm run wasm
+      - run: npm test
+      - run: npm run face
+      - run: npm run site
+      - name: Verify release version
+        if: github.event_name == 'release'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./dist/sdk/package.json').version")"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-package
+          path: dist/arwithying-*.tgz
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  pages:
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+
+  publish:
+    needs: build
+    if: github.event_name == 'release' || (github.ref == 'refs/heads/master' && inputs.publish)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-package
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install --global npm@11
+      - name: Publish the tested tarball
+        run: npm publish ./arwithying-*.tgz --access public --provenance --ignore-scripts

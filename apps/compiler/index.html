@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ying target compiler</title>
+  <link rel="stylesheet" href="../style.css" />
+  <main>
+    <header>
+      YING / AR
+      <a href="/">Tracking studio ↗</a>
+    </header>
+    <h1>Compile a target</h1>
+    <p>
+      Choose a textured, flat image with clear detail across the frame.
+      Processing stays on this device.
+    </p>
+    <input
+      type="file"
+      accept="image/png,image/jpeg"
+      aria-label="Reference image"
+    />
+    <p role="status"></p>
+    <a hidden download="target.ying">Download .ying</a>
+    <canvas></canvas>
+  </main>
+  <script type="module" src="./main.ts"></script>
+</html>
