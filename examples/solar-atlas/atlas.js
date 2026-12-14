@@ -1,6 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/GLTFLoader";
-import { Camera, loadMarker } from "arwithying";
+import { Camera } from "arwithying";
 import { surface, glow } from "./surfaces.js";
 
 const facts = [
@@ -49,6 +49,10 @@ const $ = (s) => document.querySelector(s);
 const stage = $("#sky"),
   message = $("[role=status]"),
   card = $("#card");
+const mobileView = new URLSearchParams(location.search).get("view") === "ar";
+document.body.classList.toggle("mobile-view", mobileView);
+$("#qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(new URL("?view=ar", location.href))}`;
+if (mobileView) $("#ar").textContent = "Start AR";
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.append(renderer.domElement);
@@ -385,7 +389,7 @@ $("#ar").onclick = async () => {
     message.textContent = "Starting camera…";
     const camera = (runtime = new Camera({
       container: stage,
-      targets: customMarker ?? "./marker.ying",
+      targets: "./marker.ying",
     }));
     select(null);
     anchor.matrixAutoUpdate = false;
@@ -420,22 +424,6 @@ $("#ar").onclick = async () => {
     await camera.start();
   } catch (e) {
     exitAR("Camera unavailable. Check camera access and retry.");
-  }
-};
-let customMarker;
-$("#custom").onchange = async (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (runtime) exitAR();
-  $("#ar").disabled = true;
-  try {
-    customMarker = await loadMarker(file);
-    message.textContent = file.name + " ready · start AR";
-  } catch (err) {
-    message.textContent = String(err);
-  } finally {
-    $("#ar").disabled = false;
-    e.target.value = "";
   }
 };
 addEventListener("pagehide", () => exitAR());

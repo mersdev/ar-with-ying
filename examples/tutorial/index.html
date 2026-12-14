@@ -23,18 +23,18 @@
             Explore eight planets in 3D. Then turn a printed picture into a
             launchpad for augmented reality, right in your browser.
           </p>
-          <a class="cta" href="./example/">Explore Solar Atlas ↗</a>
+          <a class="cta" href="../solar-atlas/">Explore Solar Atlas ↗</a>
           <a href="#guide">Build your own ↓</a>
         </div>
         <figure>
-          <a href="./example/marker.png"
+          <a href="../solar-atlas/marker.png"
             ><img
-              src="./example/marker.png"
+              src="../solar-atlas/marker.png"
               alt="Printable marker featuring a rocket, Saturn and a hilltop observatory"
           /></a>
           <figcaption>
             FIG. 01 &nbsp; / &nbsp;
-            <a download href="./example/marker.png">Download marker ↓</a>
+            <a download href="../solar-atlas/marker.png">Download marker ↓</a>
           </figcaption>
         </figure>
       </section>
@@ -44,14 +44,12 @@
         <ol>
           <li>
             <b>Prepare the marker.</b> Print the
-            <a href="./example/marker.png">square illustration</a> on matte
+            <a href="../solar-atlas/marker.png">square illustration</a> on matte
             paper or open it on another screen. Keep all four corners visible.
           </li>
           <li>
-            <b>Open <a href="./example/">Solar Atlas</a> on your phone.</b> Drag
-            to orbit. Tap Mars or its name to see a floating field note. Pinch,
-            scroll or use + and − to zoom. Choose Solar system to return. Pause
-            motion for a closer look.
+            <b>Scan the QR code on the Solar Atlas page with your phone.</b> Point
+            the camera at the marker to see the planets in AR.
           </li>
           <li>
             <b>Choose Start AR.</b> Allow camera access and aim at the
@@ -78,7 +76,7 @@
         </p>
         <ol>
           <li>
-            Open the <a href="./apps/compiler/">marker compiler</a>. Choose your
+            Open the <a href="../../apps/compiler/">marker compiler</a>. Choose your
             image and inspect the highlighted features. If they cluster in one
             area, try a more detailed picture.
           </li>
@@ -87,38 +85,45 @@
             image. The file tells the tracker what to look for.
           </li>
           <li>
-            In Solar Atlas choose <b>Upload</b>, select your image or .ying
-            file, then start AR. Reload to restore the rocket. The
-            <a href="./studio.html">tracking studio</a> also lets you replay a
+            Solar Atlas uses its included marker. The
+            <a href="../../studio.html">tracking studio</a> also lets you replay a
             recording locally.
           </li>
         </ol>
         <p>
           Sample files &nbsp;
-          <a href="./example/marker.ying" download>Target</a> ·
-          <a href="./example/solar.glb" download>3D model</a> ·
-          <a href="https://github.com/mersdev/ar-with-ying/tree/master/example"
+          <a href="../solar-atlas/marker.ying" download>Target</a> ·
+          <a href="../solar-atlas/solar.glb" download>3D model</a> ·
+          <a href="https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas"
             >Forma and viewer source</a
           >
         </p>
       </section>
       <section id="sdk">
-        <small>03 &nbsp; / &nbsp; SDK v{{version}}</small>
+        <small>03 &nbsp; / &nbsp; SDK v0.1.2</small>
         <h2>Build a web AR scene</h2>
         <p>
-          Use HTTPS or localhost. Save this as index.html beside your
-          poster.ying. The import map loads the browser modules without a build
-          step.
+          Use the install method that fits your project. Both methods use the
+          same scene code below. Serve over HTTPS or localhost.
         </p>
+        <h3>Method 1 · Install with npm</h3>
+        <p>For Vite or another project with a JavaScript bundler</p>
+        <pre>npm install arwithying@0.1.2 three</pre>
+        <pre>import { ImageAR } from "arwithying/three"
+import { Mesh, BoxGeometry, MeshNormalMaterial } from "three"</pre>
+        <h3>Method 2 · Load from a CDN</h3>
+        <p>For a plain HTML page without a build step, add this import map</p>
         <pre>
-&lt;style&gt;body { margin: 0; height: 100dvh }&lt;/style&gt;
-&lt;button id="start"&gt;Start camera&lt;/button&gt;
 &lt;script type="importmap"&gt;
 {"imports":{
   "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "arwithying/three":"https://mersdev.github.io/ar-with-ying/sdk/three/index.js"
+  "arwithying/three":"https://cdn.jsdelivr.net/npm/arwithying@0.1.2/three/index.js"
 }}
-&lt;/script&gt;
+&lt;/script&gt;</pre>
+        <h3>Create the scene</h3>
+        <p>Use this module code with either method</p>
+        <pre>
+&lt;button id="start"&gt;Start camera&lt;/button&gt;
 &lt;script type="module"&gt;
 import { ImageAR } from "arwithying/three"
 import { Mesh, BoxGeometry, MeshNormalMaterial } from "three"
@@ -141,19 +146,7 @@ addEventListener("pagehide", () => ar.dispose())
           targets and use their zero-based positions as anchor IDs.
         </p>
         <details>
-          <summary>Install with npm or load from a CDN</summary>
-          <pre>npm install arwithying three</pre>
-          <p>
-            For a versioned CDN import, replace the hosted SDK
-            base with
-            <code>https://cdn.jsdelivr.net/npm/arwithying@{{version}}/</code>.
-            Use index.js for core, three/index.js for Three and aframe/index.js
-            for A-Frame. Keep worker and WASM files alongside the modules. Serve
-            WASM as application/wasm.
-          </p>
-        </details>
-        <details>
-          <summary>Compile an upload and process individual frames</summary>
+          <summary>Compile a marker and process individual frames</summary>
           <pre>
 import { loadMarker, compile, Tracker } from "arwithying"
 const targets = await loadMarker(input.files[0])
@@ -220,7 +213,7 @@ register(AFRAME)
       </section>
     </main>
     <footer>
-      AR with Ying &nbsp; / &nbsp; <a href="./example/">Launch Solar Atlas ↗</a>
+      AR with Ying &nbsp; / &nbsp; <a href="../solar-atlas/">Launch Solar Atlas ↗</a>
     </footer>
   </body>
 </html>
