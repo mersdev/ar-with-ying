@@ -97,6 +97,35 @@ figcaption {
 li {
   padding: 10px;
 }
+.mascot-steps {
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.mascot-steps li {
+  counter-increment: step;
+  padding: 20px;
+  border: 1px solid #11294520;
+  border-radius: 20px;
+  background: #fffdf5;
+}
+.mascot-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 8px;
+  color: #af3718;
+  font: bold 14px monospace;
+}
+.mascot {
+  width: 100%;
+  height: 230px;
+  margin: 0 auto 12px;
+  object-fit: contain;
+}
 pre {
   padding: 20px;
   background: #112945;

@@ -34,27 +34,53 @@
           /></a>
           <figcaption>
             FIG. 01 &nbsp; / &nbsp;
-            <a download href="../solar-atlas/telescope.png">Download marker ↓</a>
+            <a download href="../solar-atlas/telescope.png"
+              >Download marker ↓</a
+            >
           </figcaption>
         </figure>
       </section>
       <section id="guide">
         <small>01 &nbsp; / &nbsp; TRY IT</small>
         <h2>From paper to planets</h2>
-        <ol>
+        <ol class="mascot-steps">
           <li>
+            <img
+              class="mascot"
+              src="./solar-atlas-marker-mascot.png"
+              alt="Helmeted mascot scanning a printed marker with a phone"
+            />
             <b>Prepare the marker.</b> Print the
-            <a href="../solar-atlas/telescope.png">square illustration</a> on matte
-            paper or open it on another screen. Keep all four corners visible.
+            <a href="../solar-atlas/telescope.png">square illustration</a> on
+            matte paper or open it on another screen. Keep all four corners
+            visible.
           </li>
           <li>
-            <b>Scan the QR code or <a href="../solar-atlas/?view=ar&amp;chart=pinch2">open AR on your phone</a>.</b>
+            <img
+              class="mascot"
+              src="./solar-atlas-system-mascot.png"
+              alt="Helmeted mascot holding a miniature solar system"
+            />
+            <b
+              >Scan the QR code or
+              <a href="../solar-atlas/?view=ar&amp;chart=pinch2"
+                >open AR on your phone</a
+              >.</b
+            >
             Allow camera access and aim at all four corners. The planets appear
             when the chart is detected. If you lose the chart, bring it back
             into view. The planets return automatically.
           </li>
           <li>
-            <b>Pinch to zoom the solar system or the selected planet. Tap a planet for a quick description.</b>
+            <img
+              class="mascot"
+              src="./solar-atlas-zoom-mascot.png"
+              alt="Helmeted mascot demonstrating a pinch zoom on a planet"
+            />
+            <b
+              >Pinch to zoom the solar system or the selected planet. Tap a
+              planet for a quick description.</b
+            >
             Drag to spin it or tap its name for more facts. Choose Solar system
             to return to the orbits. Keep the chart in view as you explore.
           </li>
@@ -77,9 +103,9 @@
         </p>
         <ol>
           <li>
-            Open the <a href="../../apps/compiler/">marker compiler</a>. Choose your
-            image and inspect the highlighted features. If they cluster in one
-            area, try a more detailed picture.
+            Open the <a href="../../apps/compiler/">marker compiler</a>. Choose
+            your image and inspect the highlighted features. If they cluster in
+            one area, try a more detailed picture.
           </li>
           <li>
             Download the compiled <code>.ying</code> file. Print the original
@@ -87,15 +113,16 @@
           </li>
           <li>
             Solar Atlas uses its included marker. The
-            <a href="../../studio.html">tracking studio</a> also lets you replay a
-            recording locally.
+            <a href="../../studio.html">tracking studio</a> also lets you replay
+            a recording locally.
           </li>
         </ol>
         <p>
           Sample files &nbsp;
           <a href="../solar-atlas/telescope.ying" download>Target</a> ·
           <a href="../solar-atlas/solar.glb" download>3D model</a> ·
-          <a href="https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas"
+          <a
+            href="https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas"
             >Forma and viewer source</a
           >
         </p>
@@ -110,7 +137,8 @@
         <h3>Method 1 · Install with npm</h3>
         <p>For Vite or another project with a JavaScript bundler</p>
         <pre>npm install arwithying@0.1.2 three</pre>
-        <pre>import { ImageAR } from "arwithying/three"
+        <pre>
+import { ImageAR } from "arwithying/three"
 import { Mesh, BoxGeometry, MeshNormalMaterial } from "three"</pre>
         <h3>Method 2 · Load from a CDN</h3>
         <p>For a plain HTML page without a build step, add this import map</p>
@@ -214,7 +242,8 @@ register(AFRAME)
       </section>
     </main>
     <footer>
-      AR with Ying &nbsp; / &nbsp; <a href="../solar-atlas/">Launch Solar Atlas ↗</a>
+      AR with Ying &nbsp; / &nbsp;
+      <a href="../solar-atlas/">Launch Solar Atlas ↗</a>
     </footer>
   </body>
 </html>
