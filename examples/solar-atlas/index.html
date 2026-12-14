@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css?view=tracked75" />
+    <link rel="stylesheet" href="./atlas.css?view=verified75" />
     <script type="importmap">
       {
         "imports": {
@@ -43,7 +43,7 @@
             Scan this code with your phone and allow camera access. Point your
             phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar&amp;chart=tracked75"
+          <a href="?view=ar&amp;chart=verified75"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
           <a href="./telescope.png" download>Download marker ↓</a>
@@ -118,7 +118,7 @@
       if (mobile || mode === "ar" || mode === "3d") {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js?view=tracked75");
+          await import("./atlas.js?view=verified75");
           const ar = document.querySelector("#ar");
           ar.disabled = false;
           ar.click();
@@ -127,7 +127,7 @@
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar&chart=tracked75", location.href);
+        const url = new URL("?view=ar&chart=verified75", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);

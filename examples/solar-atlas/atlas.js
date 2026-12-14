@@ -360,6 +360,7 @@ function setTracking(found) {
 }
 
 function exitAR(text = "Camera off") {
+  clearTimeout(lossTimer);
   runtime?.stop();
   runtime = null;
   $("#ar").textContent = "Start AR";
@@ -390,6 +391,88 @@ function followChart(frame, hit) {
   status("Chart locked");
 }
 
+// Optical flow can follow unrelated features after the chart leaves the frame.
+// Verify its printed pattern independently, allowing for exposure and small pose errors.
+const charts = ["telescope", "marker"];
+const samples = document
+  .createElement("canvas")
+  .getContext("2d", { willReadFrequently: true });
+function sample(image, width, height) {
+  samples.canvas.width = width;
+  samples.canvas.height = height;
+  samples.imageSmoothingQuality = "high";
+  samples.drawImage(image, 0, 0, width, height);
+  return samples.getImageData(0, 0, width, height).data;
+}
+const references = new Map();
+for (const [id, name] of charts.entries()) {
+  const image = new Image();
+  image.onload = () => references.set(id, sample(image, 32, 32));
+  image.src = "./" + name + ".png";
+}
+function matchesChart(video, frame, hit) {
+  const ref = references.get(hit.id);
+  if (!ref || video.readyState < 2) return false;
+  const [x, y, b, c, d, e, f, g] = hit.corners;
+  const span = Math.hypot(b - x, c - y);
+  if (span < 48) return false;
+  const w = Math.ceil((frame.width * 32) / span);
+  const h = Math.ceil((frame.height * 32) / span);
+  const pixels = sample(video, w, h);
+  // Project the reference grid into the camera quadrilateral.
+  const det = (b - d) * (g - e) - (f - d) * (c - e);
+  if (!det) return false;
+  const rx = x - b + d - f,
+    ry = y - c + e - g;
+  const u = (rx * (g - e) - ry * (f - d)) / det;
+  const v = (ry * (b - d) - rx * (c - e)) / det;
+  const grid = [];
+  for (let j = 1; j < 31; j++)
+    for (let i = 1; i < 31; i++) {
+      const a = (i + 0.5) / 32,
+        t = (j + 0.5) / 32,
+        z = 1 + u * a + v * t;
+      const col = Math.floor(
+        ((x * (1 - a - t) + b * (1 + u) * a + f * (1 + v) * t) * w) /
+          (frame.width * z),
+      );
+      const row = Math.floor(
+        ((y * (1 - a - t) + c * (1 + u) * a + g * (1 + v) * t) * h) /
+          (frame.height * z),
+      );
+      if (col >= 2 && row >= 2 && col < w - 2 && row < h - 2)
+        grid.push([ref[4 * (j * 32 + i) + 1], 4 * (row * w + col) + 1]);
+    }
+  const n = grid.length;
+  if (n < 540) return false;
+  // Normalized correlation of the green channel over the visible chart.
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      let sum = 0,
+        total = 0,
+        aa = 0,
+        bb = 0,
+        ab = 0;
+      const offset = 4 * (dy * w + dx);
+      for (const [a, index] of grid) {
+        const b = pixels[index + offset];
+        sum += a;
+        total += b;
+        aa += a * a;
+        bb += b * b;
+        ab += a * b;
+      }
+      const variance = n * bb - total * total;
+      if (
+        variance > 16 * n * n &&
+        n * ab - sum * total > 0.32 * Math.sqrt((n * aa - sum * sum) * variance)
+      )
+        return true;
+    }
+  return false;
+}
+
+let lossTimer;
 $("#ar").onclick = async () => {
   if (runtime) {
     exitAR();
@@ -401,23 +484,33 @@ $("#ar").onclick = async () => {
   }
   const camera = new Camera({
     container: stage,
-    targets: ["./telescope.ying", "./marker.ying"],
+    targets: charts.map((name) => "./" + name + ".ying"),
   });
   runtime = camera;
   $("#ar").textContent = "Exit AR";
   status("Starting camera…");
-  let lastSeen = -Infinity;
+  let previous;
+  function lost() {
+    previous = undefined;
+    if (anchor.visible) setTracking(false);
+    status("Point at the chart");
+  }
   camera.addEventListener("frame", ({ detail: frame }) => {
     if (runtime !== camera) return;
-    const hit = frame.hits[0];
-    const now = performance.now();
-    if (hit) {
-      lastSeen = now;
-      followChart(frame, hit);
-    } else if (now - lastSeen > 240) {
-      if (anchor.visible) setTracking(false);
-      status("Point at the chart");
+    const hit = frame.hits.find((candidate) =>
+      matchesChart(camera.video, frame, candidate),
+    );
+    if (!hit) {
+      previous = undefined;
+      if (!anchor.visible) lost();
+      return;
     }
+    if (previous === hit.id) {
+      clearTimeout(lossTimer);
+      lossTimer = setTimeout(lost, 240);
+      followChart(frame, hit);
+    }
+    previous = hit.id;
   });
   camera.addEventListener("error", () => {
     if (runtime === camera) exitAR("Camera interrupted");
