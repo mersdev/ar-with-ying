@@ -55,7 +55,7 @@ writeFileSync(
   <script>
     const mobile = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
     location.replace(mobile && !location.hash
-      ? "./examples/solar-atlas/?view=ar&chart=cameraOnly1"
+      ? "./examples/solar-atlas/?view=ar&chart=pinch2"
       : "./examples/tutorial/" + location.hash);
   </script>
   <a href="./examples/tutorial/">Tutorial</a>`,

@@ -272,30 +272,21 @@ function nearest(x, y, limit = 32) {
   }
   return picked;
 }
-function magnify(factor, x, y) {
+function magnify(factor) {
   if (!anchor.visible) return;
-  if (!focus && zoom * factor >= 1.5) {
-    const rect = stage.getBoundingClientRect();
-    select(
-      nearest(x ?? rect.left + width / 2, y ?? rect.top + height / 2, Infinity),
-    );
-    return;
-  }
   zoom *= factor;
-  if (focus && zoom < 0.62) {
-    select(null);
-    return;
-  }
   zoom = T.MathUtils.clamp(zoom, focus ? 0.63 : 0.72, focus ? 1.8 : 3);
 }
 $("#in").onclick = () => magnify(1.25);
 $("#out").onclick = () => magnify(0.8);
 stage.onwheel = (e) => {
   e.preventDefault();
-  magnify(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
+  magnify(Math.exp(-e.deltaY * 0.002));
 };
 const pointers = new Map();
-let drag = false;
+let gesture = "tap";
+let startedAt = 0;
+const tapSlop = 8;
 setTracking(false);
 renderer.setAnimationLoop(tick);
 const gap = () => {
@@ -306,21 +297,22 @@ stage.onpointerdown = (e) => {
   if (!anchor.visible) return;
   stage.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
-  drag = pointers.size > 1;
+  // A pinch owns the gesture until every finger has lifted.
+  gesture = pointers.size === 1 ? "tap" : "pinch";
+  startedAt = e.timeStamp;
 };
 stage.onpointermove = (e) => {
   const p = pointers.get(e.pointerId);
   if (!p) return;
-  if (pointers.size === 2) {
-    const before = gap();
+  if (gesture === "pinch") {
+    const before = pointers.size === 2 ? gap() : 0;
     p.set(e.clientX, e.clientY);
-    const [a, b] = pointers.values();
-    if (before > 0) magnify(gap() / before, (a.x + b.x) / 2, (a.y + b.y) / 2);
+    if (pointers.size === 2 && before > 0) magnify(gap() / before);
   } else {
     const dx = e.clientX - p.x,
       dy = e.clientY - p.y;
-    if (!drag && Math.hypot(dx, dy) < 4) return;
-    drag = true;
+    if (gesture === "tap" && Math.hypot(dx, dy) < tapSlop) return;
+    gesture = "drag";
     if (focus) {
       focus.mesh.rotation.y += dx * 0.012;
       focus.mesh.rotation.x += dy * 0.012;
@@ -332,13 +324,22 @@ stage.onpointermove = (e) => {
   }
 };
 stage.onpointerup = (e) => {
-  if (!pointers.delete(e.pointerId)) return;
-  if (!drag && !focus) {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  pointers.delete(e.pointerId);
+  if (
+    gesture === "tap" &&
+    !focus &&
+    e.button === 0 &&
+    e.timeStamp - startedAt <= 350 &&
+    Math.hypot(e.clientX - p.x, e.clientY - p.y) < tapSlop
+  ) {
     const pick = nearest(e.clientX, e.clientY);
     if (pick) select(pick);
   }
 };
-stage.onpointercancel = (e) => pointers.delete(e.pointerId);
+stage.onlostpointercapture = stage.onpointercancel = (e) =>
+  pointers.delete(e.pointerId);
 addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("dialog[open]")) select(null);
 });

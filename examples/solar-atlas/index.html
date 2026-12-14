@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css?view=cameraOnly1" />
+    <link rel="stylesheet" href="./atlas.css?view=pinch2" />
     <script type="importmap">
       {
         "imports": {
@@ -48,7 +48,7 @@
             Scan this code with your phone and allow camera access. Point your
             phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar&amp;chart=cameraOnly1"
+          <a href="?view=ar&amp;chart=pinch2"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
           <a href="./telescope.png" download>Download marker ↓</a>
@@ -95,8 +95,8 @@
       </form>
       <nav aria-label="Select a planet"></nav>
       <p>
-        Tap a planet to explore it. Drag to rotate or change the angle. Pinch to
-        zoom.
+        Pinch to zoom the solar system or the selected planet. Tap a planet to explore it. Drag to
+        rotate or change the angle.
       </p>
       <p>
         Keep the planets visible by pointing your camera at the full telescope
@@ -123,7 +123,7 @@
       if (mobile || mode === "ar" || mode === "3d") {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js?view=cameraOnly1");
+          await import("./atlas.js?view=pinch2");
           const ar = document.querySelector("#ar");
           ar.disabled = false;
           ar.click();
@@ -132,7 +132,7 @@
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar&chart=cameraOnly1", location.href);
+        const url = new URL("?view=ar&chart=pinch2", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);
