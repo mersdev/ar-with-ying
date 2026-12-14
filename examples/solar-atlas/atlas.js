@@ -45,6 +45,8 @@ const defaultTilt = T.MathUtils.degToRad(75);
 let orbitPhase = 0;
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Three sets inline display:block, which overrides the canvas hidden attribute.
+renderer.domElement.style.removeProperty("display");
 stage.append(renderer.domElement);
 const scene = new T.Scene(),
   overview = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 200);
@@ -346,11 +348,16 @@ function status(text) {
 }
 
 function setTracking(found) {
+  document.body.classList.toggle("scanning", !!runtime && !found);
+  if (found || !runtime) $("#relocate").hidden = true;
+  else if (anchor.visible) $("#relocate").hidden = false;
   anchor.visible = found;
   renderer.domElement.hidden = !found;
   for (const button of document.querySelectorAll("#tools button, nav button"))
     button.disabled = !found;
   if (!found) {
+    renderer.clear();
+    $("#picker").close();
     pointers.clear();
     select(null);
   } else {
@@ -414,6 +421,18 @@ function matchesChart(video, frame, hit) {
   const ref = references.get(hit.id);
   if (!ref || video.readyState < 2) return false;
   const [x, y, b, c, d, e, f, g] = hit.corners;
+  // The tracker sees the whole sensor, including areas cropped out by object-fit: cover.
+  const cover = Math.max(width / frame.width, height / frame.height);
+  const cropX = (frame.width - width / cover) / 2;
+  const cropY = (frame.height - height / cover) / 2;
+  if (
+    hit.corners.some((value, i) => {
+      const crop = i % 2 ? cropY : cropX;
+      const size = i % 2 ? frame.height : frame.width;
+      return value < crop || value > size - crop;
+    })
+  )
+    return false;
   const span = Math.hypot(b - x, c - y);
   if (span < 48) return false;
   const w = Math.ceil((frame.width * 32) / span);
@@ -491,6 +510,7 @@ $("#ar").onclick = async () => {
   status("Starting camera…");
   let previous;
   function lost() {
+    clearTimeout(lossTimer);
     previous = undefined;
     if (anchor.visible) setTracking(false);
     status("Point at the chart");
@@ -500,11 +520,8 @@ $("#ar").onclick = async () => {
     const hit = frame.hits.find((candidate) =>
       matchesChart(camera.video, frame, candidate),
     );
-    if (!hit) {
-      previous = undefined;
-      if (!anchor.visible) lost();
-      return;
-    }
+    if (!hit) return lost();
+    if (previous !== hit.id && anchor.visible) lost();
     if (previous === hit.id) {
       clearTimeout(lossTimer);
       lossTimer = setTimeout(lost, 240);
@@ -517,6 +534,7 @@ $("#ar").onclick = async () => {
   });
   try {
     await camera.start();
+    if (runtime === camera && !anchor.visible) setTracking(false);
   } catch (error) {
     if (runtime === camera)
       exitAR(
