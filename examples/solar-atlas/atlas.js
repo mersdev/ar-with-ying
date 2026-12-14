@@ -166,6 +166,13 @@ function modelColor(i) {
   ][i];
 }
 function select(planet) {
+  $("#quick").hidden = !planet;
+  $("#quick").textContent = planet
+    ? planet.name +
+      " · " +
+      planet.description.split(". ")[0].replace(/\.$/, "") +
+      "."
+    : "";
   focus = planet;
   zoom = 1;
   card.close();
@@ -211,6 +218,7 @@ $("#pause").onclick = () => {
 let lastTime = performance.now();
 const dest = new T.Vector3();
 function tick(now) {
+  if (!anchor.visible) return;
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
   const k = 1 - Math.exp(-dt * 10);
@@ -245,12 +253,9 @@ function tick(now) {
   renderer.render(scene, overview);
 }
 select(null);
-message.textContent = "3D view";
-renderer.setAnimationLoop(tick);
 
-function nearest(x, y) {
-  let picked = null,
-    limit = 32;
+function nearest(x, y, limit = 32) {
+  let picked = null;
   const rect = stage.getBoundingClientRect();
   for (const p of planets) {
     p.body.getWorldPosition(p.screen).project(overview);
@@ -265,7 +270,15 @@ function nearest(x, y) {
   }
   return picked;
 }
-function magnify(factor) {
+function magnify(factor, x, y) {
+  if (!anchor.visible) return;
+  if (!focus && zoom * factor >= 1.5) {
+    const rect = stage.getBoundingClientRect();
+    select(
+      nearest(x ?? rect.left + width / 2, y ?? rect.top + height / 2, Infinity),
+    );
+    return;
+  }
   zoom *= factor;
   if (focus && zoom < 0.62) {
     select(null);
@@ -277,15 +290,18 @@ $("#in").onclick = () => magnify(1.25);
 $("#out").onclick = () => magnify(0.8);
 stage.onwheel = (e) => {
   e.preventDefault();
-  magnify(Math.exp(-e.deltaY * 0.002));
+  magnify(Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY);
 };
 const pointers = new Map();
 let drag = false;
+setTracking(false);
+renderer.setAnimationLoop(tick);
 const gap = () => {
   const [a, b] = pointers.values();
   return Math.hypot(a.x - b.x, a.y - b.y);
 };
 stage.onpointerdown = (e) => {
+  if (!anchor.visible) return;
   stage.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
   drag = pointers.size > 1;
@@ -296,7 +312,8 @@ stage.onpointermove = (e) => {
   if (pointers.size === 2) {
     const before = gap();
     p.set(e.clientX, e.clientY);
-    if (before > 0) magnify(gap() / before);
+    const [a, b] = pointers.values();
+    if (before > 0) magnify(gap() / before, (a.x + b.x) / 2, (a.y + b.y) / 2);
   } else {
     const dx = e.clientX - p.x,
       dy = e.clientY - p.y;
@@ -313,7 +330,7 @@ stage.onpointermove = (e) => {
   }
 };
 stage.onpointerup = (e) => {
-  pointers.delete(e.pointerId);
+  if (!pointers.delete(e.pointerId)) return;
   if (!drag && !focus) {
     const pick = nearest(e.clientX, e.clientY);
     if (pick) select(pick);
@@ -328,17 +345,26 @@ function status(text) {
   if (message.textContent !== text) message.textContent = text;
 }
 
-function freeView(text) {
-  origin.setScalar(0);
-  targetScale = 1;
-  status(text);
+function setTracking(found) {
+  anchor.visible = found;
+  renderer.domElement.hidden = !found;
+  for (const button of document.querySelectorAll("#tools button, nav button"))
+    button.disabled = !found;
+  if (!found) {
+    pointers.clear();
+    select(null);
+  } else {
+    anchor.position.copy(origin);
+    anchor.scale.setScalar(targetScale);
+  }
 }
 
-function exitAR(text = "3D view") {
+function exitAR(text = "Camera off") {
   runtime?.stop();
   runtime = null;
   $("#ar").textContent = "Start AR";
-  freeView(text);
+  setTracking(false);
+  status(text);
 }
 
 // Follow the chart's center and apparent size, keeping the orbit plane readable
@@ -360,6 +386,7 @@ function followChart(frame, hit) {
     T.MathUtils.clamp(dy, radius - overview.top, overview.top - radius),
     0,
   );
+  if (!anchor.visible) setTracking(true);
   status("Chart locked");
 }
 
@@ -369,7 +396,7 @@ $("#ar").onclick = async () => {
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia) {
-    status("3D view · Camera unavailable");
+    status("Camera unavailable");
     return;
   }
   const camera = new Camera({
@@ -388,11 +415,12 @@ $("#ar").onclick = async () => {
       lastSeen = now;
       followChart(frame, hit);
     } else if (now - lastSeen > 240) {
-      freeView("Scanning for chart");
+      if (anchor.visible) setTracking(false);
+      status("Point at the chart");
     }
   });
   camera.addEventListener("error", () => {
-    if (runtime === camera) exitAR("3D view · Camera interrupted");
+    if (runtime === camera) exitAR("Camera interrupted");
   });
   try {
     await camera.start();
@@ -400,8 +428,8 @@ $("#ar").onclick = async () => {
     if (runtime === camera)
       exitAR(
         error.name === "NotAllowedError"
-          ? "3D view · Allow camera access"
-          : "3D view · Camera unavailable",
+          ? "Allow camera access"
+          : "Camera unavailable",
       );
   }
 };

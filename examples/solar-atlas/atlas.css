@@ -187,6 +187,23 @@ h2 {
 #sky video {
   object-fit: cover !important;
 }
+#quick {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, 92%);
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+button:disabled {
+  opacity: 0.45;
+}
 #sky canvas {
   position: absolute;
   inset: 0;

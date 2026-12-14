@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css?view=orbit75" />
+    <link rel="stylesheet" href="./atlas.css?view=tracked75" />
     <script type="importmap">
       {
         "imports": {
@@ -19,12 +19,12 @@
     </script>
   </head>
   <body>
-    <div id="sky"></div>
+    <div id="sky"><div id="quick" aria-live="polite" hidden></div></div>
     <header>
       <a href="../tutorial/" aria-label="Back to tutorial"
         >↖ <span>AR with Ying</span></a
       >
-      <a class="viewer-link" href="?view=3d">Explore in 3D</a>
+      <a class="viewer-link" href="?view=ar">Start AR</a>
       <div class="identity">
         <h1>Solar Atlas</h1>
         <button id="back" hidden>
@@ -43,7 +43,7 @@
             Scan this code with your phone and allow camera access. Point your
             phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar&amp;chart=orbit75"
+          <a href="?view=ar&amp;chart=tracked75"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
           <a href="./telescope.png" download>Download marker ↓</a>
@@ -94,7 +94,7 @@
         zoom.
       </p>
       <p>
-        To anchor the system in AR, point your camera at the full telescope
+        Keep the planets visible by pointing your camera at the full telescope
         chart.
       </p>
       <div class="links">
@@ -118,16 +118,16 @@
       if (mobile || mode === "ar" || mode === "3d") {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js?view=orbit75");
+          await import("./atlas.js?view=tracked75");
           const ar = document.querySelector("#ar");
           ar.disabled = false;
-          if (mode !== "3d") ar.click();
+          ar.click();
         } catch {
           document.querySelector("[role=status]").textContent =
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar&chart=orbit75", location.href);
+        const url = new URL("?view=ar&chart=tracked75", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);
