@@ -8,7 +8,7 @@
   </head>
   <body>
     <header>
-      <strong>✴ &nbsp; AR with Ying</strong>
+      <strong>AR with Ying</strong>
       <nav>
         <a href="#guide">Tutorial</a><a href="#sdk">SDK</a
         ><a href="https://github.com/mersdev/ar-with-ying">GitHub ↗</a>
@@ -17,14 +17,14 @@
     <main>
       <section class="hero">
         <div>
-          <small>FIELD GUIDE &nbsp; / &nbsp; 01 &nbsp; · &nbsp; WEB AR</small>
+          <small>Field guide · Web AR</small>
           <h1>Put the solar system on your desk.</h1>
           <p>
-            Explore eight planets in 3D. Then turn a printed picture into a
-            launchpad for augmented reality, right in your browser.
+            Explore eight planets in 3D. Point your phone at the printed
+            telescope chart to see them in AR.
           </p>
           <a class="cta" href="../solar-atlas/">Explore Solar Atlas ↗</a>
-          <a href="#guide">Build your own ↓</a>
+          <a href="#sdk">Build with the SDK ↓</a>
         </div>
         <figure>
           <a href="../solar-atlas/telescope.png"
@@ -33,7 +33,7 @@
               alt="Navy and ivory chart with a telescope, crescent moon and observatory"
           /></a>
           <figcaption>
-            FIG. 01 &nbsp; / &nbsp;
+            Marker ·
             <a download href="../solar-atlas/telescope.png"
               >Download marker ↓</a
             >
@@ -41,7 +41,7 @@
         </figure>
       </section>
       <section id="guide">
-        <small>01 &nbsp; / &nbsp; TRY IT</small>
+        <small>Try it</small>
         <h2>From paper to planets</h2>
         <ol class="mascot-steps">
           <li>
@@ -50,10 +50,16 @@
               src="./solar-atlas-marker-mascot.png"
               alt="Helmeted mascot scanning a printed marker with a phone"
             />
-            <b>Prepare the marker.</b> Print the
-            <a href="../solar-atlas/telescope.png">square illustration</a> on
-            matte paper or open it on another screen. Keep all four corners
-            visible.
+            <div class="step-copy">
+              <span class="step-number">1</span>
+              <h3>Prepare the marker</h3>
+              <p>
+                Print the
+                <a href="../solar-atlas/telescope.png">telescope chart</a>
+                on matte paper, or open it on a second screen. Keep all four
+                corners visible.
+              </p>
+            </div>
           </li>
           <li>
             <img
@@ -61,15 +67,16 @@
               src="./solar-atlas-system-mascot.png"
               alt="Helmeted mascot holding a miniature solar system"
             />
-            <b
-              >Scan the QR code or
-              <a href="../solar-atlas/?view=ar&amp;chart=pinch2"
-                >open AR on your phone</a
-              >.</b
-            >
-            Allow camera access and aim at all four corners. The planets appear
-            when the chart is detected. If you lose the chart, bring it back
-            into view. The planets return automatically.
+            <div class="step-copy">
+              <span class="step-number">2</span>
+              <h3>Find the planets</h3>
+              <p>
+                Open Solar Atlas on your phone and allow camera access. Aim at
+                all four corners. The planets appear while the chart is
+                detected. If tracking is lost, the camera keeps scanning and the
+                planets return when it finds the marker again.
+              </p>
+            </div>
           </li>
           <li>
             <img
@@ -77,12 +84,16 @@
               src="./solar-atlas-zoom-mascot.png"
               alt="Helmeted mascot demonstrating a pinch zoom on a planet"
             />
-            <b
-              >Pinch to zoom the solar system or the selected planet. Tap a
-              planet for a quick description.</b
-            >
-            Drag to spin it or tap its name for more facts. Choose Solar system
-            to return to the orbits. Keep the chart in view as you explore.
+            <div class="step-copy">
+              <span class="step-number">3</span>
+              <h3>Explore each planet</h3>
+              <p>
+                Pinch to zoom the solar system or the selected planet. Tap a
+                planet for a short description. Drag to rotate it and tap its
+                name for more facts. Choose <b>Back to Solar System</b> to
+                return to the orbits.
+              </p>
+            </div>
           </li>
         </ol>
         <p>
@@ -94,7 +105,7 @@
         </p>
       </section>
       <section>
-        <small>02 &nbsp; / &nbsp; MAKE A MARKER</small>
+        <small>Make a marker</small>
         <h2>Use your own picture</h2>
         <p>
           Choose a sharp PNG or JPEG with different shapes in each corner. Avoid
@@ -128,7 +139,7 @@
         </p>
       </section>
       <section id="sdk">
-        <small>03 &nbsp; / &nbsp; SDK v0.1.2</small>
+        <small>SDK · v0.1.2</small>
         <h2>Build a web AR scene</h2>
         <p>
           Use the install method that fits your project. Both methods use the
