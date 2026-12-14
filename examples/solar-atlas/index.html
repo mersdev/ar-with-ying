@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css" />
+    <link rel="stylesheet" href="./atlas.css?chart=telescope" />
     <script type="importmap">
       {
         "imports": {
@@ -24,7 +24,7 @@
       <a href="../tutorial/" aria-label="Back to tutorial"
         >↖ <span>AR with Ying</span></a
       >
-      <a class="viewer-link" href="?view=ar">Explore in 3D</a>
+      <a class="viewer-link" href="?view=ar&amp;chart=telescope">Explore in 3D</a>
       <button id="ar" disabled>Start AR</button>
     </header>
     <main>
@@ -46,14 +46,14 @@
           <h2>Solar Atlas</h2>
           <p>
             Scan this code with your phone and tap <strong>Start AR</strong>.
-            Aim at the square chart and keep all four corners in view.
+            Point your phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar"
+          <a href="?view=ar&amp;chart=telescope"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
-          <a href="./marker.png" download>Download marker ↓</a>
+          <a href="./telescope.png" download>Download marker ↓</a>
         </div>
-        <img src="./marker.png" alt="Solar Atlas tracking marker" />
+        <img src="./telescope.png" alt="Solar Atlas telescope tracking chart" />
       </section>
       <div id="tools">
         <button id="in" aria-label="Zoom in">+</button
@@ -66,7 +66,7 @@
       <nav aria-label="Select a planet"></nav>
       <div class="fine">
         Illustrative sizes, distances and orbital speeds ·
-        <a href="./marker.png">Download marker</a>
+        <a href="./telescope.png">Download marker</a>
       </div>
     </footer>
     <script type="module">
@@ -76,14 +76,14 @@
       if (viewer) {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js");
+          await import("./atlas.js?chart=telescope");
           document.querySelector("#ar").disabled = false;
         } catch {
           document.querySelector("[role=status]").textContent =
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar", location.href);
+        const url = new URL("?view=ar&chart=telescope", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);

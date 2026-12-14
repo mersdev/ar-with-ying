@@ -65,6 +65,14 @@ const anchor = new T.Group(),
   paths = new T.Group();
 scene.add(anchor, new T.HemisphereLight(0xfff3e0, 0xbca292, 2));
 anchor.add(view);
+// Cover the printed detail behind the planets without changing the camera input.
+const skyDisc = new T.Mesh(
+  new T.CircleGeometry(1, 96),
+  new T.MeshBasicMaterial({ color: 0x07132c, depthWrite: false }),
+);
+skyDisc.renderOrder = -1;
+skyDisc.visible = false;
+anchor.add(skyDisc);
 view.add(plane);
 plane.add(paths);
 const stars = new T.BufferGeometry(),
@@ -205,6 +213,10 @@ function select(planet) {
     $("#card h2").textContent = planet.name;
     $("#card p").textContent = planet.description;
   } else {
+    if (runtime) {
+      view.scale.setScalar(arScale * framing);
+      view.position.setScalar(0);
+    }
     turn = 0;
     tilt = 0.61;
   }
@@ -253,6 +265,7 @@ function tick(now) {
       : 1;
   const k = 1 - Math.exp(-dt * 7);
   view.scale.setScalar(T.MathUtils.lerp(view.scale.x, size * zoom, k));
+  if (runtime) skyDisc.scale.setScalar(framing * (focus ? 0.44 : 0.61));
   dest.set(0, 0, 0);
   if (focus) {
     center
@@ -376,6 +389,7 @@ function exitAR(text = "Drag to orbit · scroll or pinch to zoom") {
   anchor.matrixAutoUpdate = true;
   anchor.matrix.identity();
   anchor.visible = true;
+  skyDisc.visible = false;
   backdrop.visible = true;
   document.body.classList.remove("live");
   $("#ar").textContent = "Start AR";
@@ -398,17 +412,17 @@ $("#ar").onclick = async () => {
     message.textContent = "Starting camera…";
     const camera = (runtime = new Camera({
       container: stage,
-      targets: "./marker.ying",
+      targets: ["./telescope.ying", "./marker.ying"],
     }));
+    framing = 1;
     select(null);
     anchor.matrixAutoUpdate = false;
     anchor.visible = false;
+    skyDisc.visible = true;
     backdrop.visible = false;
-    framing = 1;
-    view.scale.setScalar(arScale);
-    view.position.setScalar(0);
     document.body.classList.add("live");
     $("#ar").textContent = "Exit AR";
+    let lastSeen = -Infinity;
     camera.addEventListener("frame", ({ detail: f }) => {
       if (runtime !== camera) return;
       if (liveCamera.aspect !== f.width / f.height) {
@@ -421,7 +435,9 @@ $("#ar").onclick = async () => {
       )
         renderer.setSize(f.width, f.height, false);
       const hit = f.hits[0];
-      anchor.visible = !!hit;
+      const now = performance.now();
+      if (hit) lastSeen = now;
+      anchor.visible = now - lastSeen < 180;
       if (hit) {
         // Keep the overview near 88% of the short camera dimension.
         const [x, y, right, top, , , left, bottom] = hit.corners;
@@ -437,11 +453,11 @@ $("#ar").onclick = async () => {
         anchor.matrix.fromArray(hit.matrix);
         anchor.matrixWorldNeedsUpdate = true;
       }
-      message.textContent = hit
+      message.textContent = anchor.visible
         ? focus
           ? "Drag to rotate · pinch to zoom"
           : "Tap a planet · pinch to zoom"
-        : "Point the camera at the full marker";
+        : "Move closer and keep all four corners in view";
     });
     camera.addEventListener("error", (e) => exitAR(String(e.detail)));
     await camera.start();

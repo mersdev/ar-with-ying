@@ -195,7 +195,7 @@ nav i {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 24px;
-  background: #fff7e6ed;
+  background: var(--paper);
 }
 
 .viewer #share,

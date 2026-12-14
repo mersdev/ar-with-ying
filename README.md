@@ -6,7 +6,7 @@ Experimental WebAR engine for flat natural images and faces. A local Rust compil
 
 ## Solar Atlas and browser modules
 
-[Follow the tutorial](https://mersdev.github.io/ar-with-ying/) · [Explore the planets](https://mersdev.github.io/ar-with-ying/example/) · [Example source](https://github.com/mersdev/ar-with-ying/tree/master/example)
+[Follow the tutorial](https://mersdev.github.io/ar-with-ying/) · [Explore the planets](https://mersdev.github.io/ar-with-ying/examples/solar-atlas/) · [Example source](https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas)
 
 Run `npm run site` after the setup below and serve dist with `npx vite preview`. The hosted SDK works without a bundler.
 
@@ -14,7 +14,7 @@ Run `npm run site` after the setup below and serve dist with `npx vite preview`.
 import { Tracker } from "https://mersdev.github.io/ar-with-ying/sdk/index.js";
 ```
 
-Install with `npm install arwithying` or use the versioned CDN path `https://cdn.jsdelivr.net/npm/arwithying@0.1.1/index.js`. Map three separately when using the Three adapter. Cross-origin image workers require permission for blob workers and module imports in your content security policy.
+Install with `npm install arwithying` or use the versioned CDN path `https://cdn.jsdelivr.net/npm/arwithying@0.1.2/index.js`. Map three separately when using the Three adapter. Cross-origin image workers require permission for blob workers and module imports in your content security policy.
 
 ## Releases
 
