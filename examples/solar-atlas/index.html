@@ -24,7 +24,8 @@
       <a href="../tutorial/" aria-label="Back to tutorial"
         >↖ <span>AR with Ying</span></a
       >
-      <button id="ar">Start AR</button>
+      <a class="viewer-link" href="?view=ar">Explore in 3D</a>
+      <button id="ar" disabled>Start AR</button>
     </header>
     <main>
       <div id="intro">
@@ -40,8 +41,19 @@
         <button id="back">← Solar system</button>
       </section>
       <section id="share" aria-label="Open Solar Atlas on your phone">
+        <div>
+          <small>AR with Ying / 01</small>
+          <h2>Solar Atlas</h2>
+          <p>
+            Scan this code with your phone and tap <strong>Start AR</strong>.
+            Aim at the square chart and keep all four corners in view.
+          </p>
+          <a href="?view=ar"
+            ><img id="qr" alt="Open Solar Atlas on your phone"
+          /></a>
+          <a href="./marker.png" download>Download marker ↓</a>
+        </div>
         <img src="./marker.png" alt="Solar Atlas tracking marker" />
-        <div><h2>Open on your phone</h2><p>Scan the QR code, then point the camera at this marker</p><img id="qr" alt="QR code to open Solar Atlas AR on a phone" /></div>
       </section>
       <div id="tools">
         <button id="in" aria-label="Zoom in">+</button
@@ -52,8 +64,30 @@
     <footer>
       <div role="status">Loading the solar system…</div>
       <nav aria-label="Select a planet"></nav>
-      <div class="fine">Illustrative sizes, distances and orbital speeds · <a href="./marker.png">Download marker</a></div>
+      <div class="fine">
+        Illustrative sizes, distances and orbital speeds ·
+        <a href="./marker.png">Download marker</a>
+      </div>
     </footer>
-    <script type="module" src="./atlas.js"></script>
+    <script type="module">
+      const viewer =
+        new URLSearchParams(location.search).get("view") === "ar" ||
+        matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+      if (viewer) {
+        document.body.classList.add("viewer");
+        try {
+          await import("./atlas.js");
+          document.querySelector("#ar").disabled = false;
+        } catch {
+          document.querySelector("[role=status]").textContent =
+            "Could not load Solar Atlas. Check your connection and reload.";
+        }
+      } else {
+        const url = new URL("?view=ar", location.href);
+        document.querySelector("#qr").src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
+          encodeURIComponent(url);
+      }
+    </script>
   </body>
 </html>

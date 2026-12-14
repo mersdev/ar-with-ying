@@ -49,10 +49,9 @@ const $ = (s) => document.querySelector(s);
 const stage = $("#sky"),
   message = $("[role=status]"),
   card = $("#card");
-const mobileView = new URLSearchParams(location.search).get("view") === "ar";
-document.body.classList.toggle("mobile-view", mobileView);
-$("#qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(new URL("?view=ar", location.href))}`;
-if (mobileView) $("#ar").textContent = "Start AR";
+const arScale = 1 / 19;
+let framing = 1;
+let orbitPhase = 0;
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.append(renderer.domElement);
@@ -136,16 +135,15 @@ const planets = facts.map(([name, angle, description], i) => {
   const orbit = new T.EllipseCurve(0, 0, distance, distance)
     .getPoints(160)
     .map((p) => new T.Vector3(p.x, 0, p.y));
-  paths.add(
-    new T.LineLoop(
-      new T.BufferGeometry().setFromPoints(orbit),
-      new T.LineBasicMaterial({
-        color: 0x95bde7,
-        opacity: 0.32,
-        transparent: true,
-      }),
-    ),
+  const orbitLine = new T.LineLoop(
+    new T.BufferGeometry().setFromPoints(orbit),
+    new T.LineBasicMaterial({
+      color: 0x92b7cf,
+      opacity: 0.55,
+      transparent: true,
+    }),
   );
+  paths.add(orbitLine);
   const button = document.createElement("button"),
     label = document.createElement("button");
   label.textContent = name;
@@ -162,6 +160,8 @@ const planets = facts.map(([name, angle, description], i) => {
     mesh,
     distance,
     radius,
+    orbitLine,
+    arRadius: 0.6 + radius * 0.8,
     button,
     label,
     index: i,
@@ -192,6 +192,11 @@ function select(planet) {
   for (const p of planets) {
     p.button.setAttribute("aria-pressed", String(p === planet));
     p.body.visible = !planet || planet === p;
+    const enlarged = runtime && !planet;
+    p.body.scale.setScalar(enlarged ? p.arRadius / p.radius : 1);
+    p.orbitLine.scale.setScalar(
+      enlarged ? (2.35 + p.index * 1.16) / p.distance : 1,
+    );
   }
   sun.visible = !planet;
   plane.children.find((o) => o.isSprite).visible = !planet;
@@ -225,22 +230,26 @@ function tick(now) {
   lastTime = now;
   const camera = runtime ? liveCamera : overview;
   plane.rotation.set(runtime ? Math.PI / 2 : tilt, turn, 0, "XYZ");
+  // Keep adjacent orbits staggered so the larger touch targets stay apart.
+  if (runtime && !paused && !focus) orbitPhase += dt * 0.065;
   for (const p of planets) {
-    if (!paused && !focus)
+    if (!runtime && !paused && !focus)
       p.angle += (dt * 0.18) / Math.pow(p.distance / 1.7, 1.5);
     if (!paused) p.mesh.rotation.y += dt * 0.19;
+    const angle = runtime ? orbitPhase + p.index * 2.4 : p.angle;
+    const distance = p.distance * p.orbitLine.scale.x;
     p.body.position.set(
-      Math.cos(p.angle) * p.distance,
+      Math.cos(angle) * distance,
       0,
-      Math.sin(p.angle) * p.distance,
+      Math.sin(angle) * distance,
     );
   }
   const extent = Math.min(half, overview.right);
   const radius = focus?.name === "Saturn" ? 1.12 : focus?.radius;
   const size = focus
-    ? (runtime ? 0.28 : extent * (portrait ? 0.36 : 0.43)) / radius
+    ? (runtime ? 0.32 * framing : extent * (portrait ? 0.36 : 0.43)) / radius
     : runtime
-      ? 1 / 23
+      ? arScale * framing
       : 1;
   const k = 1 - Math.exp(-dt * 7);
   view.scale.setScalar(T.MathUtils.lerp(view.scale.x, size * zoom, k));
@@ -300,7 +309,7 @@ function magnify(factor, x = width / 2, y = height / 2) {
     select(null);
     return;
   }
-  if (!focus && factor > 1 && zoom > 1.3) {
+  if (!runtime && !focus && factor > 1 && zoom > 1.3) {
     const pick = nearest(x, y, Math.max(55, width * 0.12));
     if (pick) {
       select(pick);
@@ -352,7 +361,7 @@ stage.onpointermove = (e) => {
 stage.onpointerup = (e) => {
   pointers.delete(e.pointerId);
   if (!drag && !focus && anchor.visible) {
-    const pick = nearest(e.clientX, e.clientY, 36);
+    const pick = nearest(e.clientX, e.clientY, runtime ? 44 : 36);
     if (pick) select(pick);
   }
 };
@@ -395,7 +404,8 @@ $("#ar").onclick = async () => {
     anchor.matrixAutoUpdate = false;
     anchor.visible = false;
     backdrop.visible = false;
-    view.scale.setScalar(1 / 23);
+    framing = 1;
+    view.scale.setScalar(arScale);
     view.position.setScalar(0);
     document.body.classList.add("live");
     $("#ar").textContent = "Exit AR";
@@ -413,11 +423,24 @@ $("#ar").onclick = async () => {
       const hit = f.hits[0];
       anchor.visible = !!hit;
       if (hit) {
+        // Keep the overview near 88% of the short camera dimension.
+        const [x, y, right, top, , , left, bottom] = hit.corners;
+        const edge = Math.max(
+          Math.hypot(right - x, top - y),
+          Math.hypot(left - x, bottom - y),
+        );
+        framing = T.MathUtils.clamp(
+          (0.72 * Math.min(f.width, f.height)) / edge,
+          0.78,
+          1.7,
+        );
         anchor.matrix.fromArray(hit.matrix);
         anchor.matrixWorldNeedsUpdate = true;
       }
       message.textContent = hit
-        ? "Marker locked · select a planet"
+        ? focus
+          ? "Drag to rotate · pinch to zoom"
+          : "Tap a planet · pinch to zoom"
         : "Point the camera at the full marker";
     });
     camera.addEventListener("error", (e) => exitAR(String(e.detail)));

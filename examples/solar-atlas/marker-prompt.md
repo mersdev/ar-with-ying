@@ -1,5 +1,5 @@
 # Marker artwork
 
-Generated using built-in ImageGen.
+Generated with ImageGen. Recompile marker.ying whenever marker.png changes.
 
-Generate a square, full-bleed printable natural image AR marker. An original gorgeous midcentury space exploration screenprint in midnight navy, vermilion, ochre, turquoise and warm paper ivory. A huge ringed ochre Saturn at upper right, a small white retro spacecraft with fins and windows climbing diagonally from lower left with a branching red exhaust, a cratered rust moon in the lower right foreground and an intricate observatory and jagged mountain silhouettes in the bottom left. Fine engraved bands, varied constellation lines, irregular angular starbursts and small unique geometric details distributed across all four quadrants and near every edge. Strong local contrast for camera recognition, crisp outlines at postcard scale, asymmetrical graphic shapes, light screenprint grain. Flat front-facing artwork itself fills the entire square, no mockup, no text, no letters, no border, no logos, no QR code.
+Square full-bleed tracking marker in midnight navy and ivory. Keep the central 74% diameter circle clear of artwork for the solar system. Use distinctive engraved details around the perimeter. Place a compass rose at upper left, a cratered crescent moon at upper right, an observatory at lower left and a sextant at lower right. Connect the corners with sparse irregular constellations inside a fine ivory keyline. No lettering, gradients or shadows.
