@@ -156,12 +156,19 @@ h2 {
   font-size: 13px;
   line-height: 20px;
 }
+#return-system {
+  pointer-events: auto;
+  width: 100%;
+  margin-top: 8px;
+}
+#return-system,
 #ar {
   background: var(--ink);
   color: var(--paper);
   padding: 0 16px;
   flex-shrink: 0;
 }
+#return-system:hover,
 #ar:hover {
   background: var(--rust);
 }

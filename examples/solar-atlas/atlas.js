@@ -169,7 +169,7 @@ function modelColor(i) {
 }
 function select(planet) {
   $("#quick").hidden = !planet;
-  $("#quick").textContent = planet
+  $("#summary").textContent = planet
     ? planet.name +
       " · " +
       planet.description.split(". ")[0].replace(/\.$/, "") +
@@ -201,7 +201,7 @@ function select(planet) {
 }
 $("#browse").onclick = () => $("#picker").showModal();
 $("#info").onclick = () => card.showModal();
-$("#back").onclick = () => select(null);
+$("#back").onclick = $("#return-system").onclick = () => select(null);
 function motion() {
   $("#pause path").setAttribute(
     "d",
@@ -294,7 +294,7 @@ const gap = () => {
   return Math.hypot(a.x - b.x, a.y - b.y);
 };
 stage.onpointerdown = (e) => {
-  if (!anchor.visible) return;
+  if (!anchor.visible || e.target.closest("button")) return;
   stage.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, new T.Vector2(e.clientX, e.clientY));
   // A pinch owns the gesture until every finger has lifted.

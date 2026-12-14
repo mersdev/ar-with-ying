@@ -7,7 +7,7 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css?view=pinch2" />
+    <link rel="stylesheet" href="./atlas.css?view=planetBack1" />
     <script type="importmap">
       {
         "imports": {
@@ -23,7 +23,10 @@
       <div id="relocate" role="alert" hidden>
         Please locate back with marker
       </div>
-      <div id="quick" aria-live="polite" hidden></div>
+      <div id="quick" hidden>
+        <div id="summary" aria-live="polite"></div>
+        <button id="return-system" type="button">Back to Solar System</button>
+      </div>
     </div>
     <header>
       <a href="../tutorial/" aria-label="Back to tutorial"
@@ -48,7 +51,7 @@
             Scan this code with your phone and allow camera access. Point your
             phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar&amp;chart=pinch2"
+          <a href="?view=ar&amp;chart=planetBack1"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
           <a href="./telescope.png" download>Download marker ↓</a>
@@ -123,7 +126,7 @@
       if (mobile || mode === "ar" || mode === "3d") {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js?view=pinch2");
+          await import("./atlas.js?view=planetBack1");
           const ar = document.querySelector("#ar");
           ar.disabled = false;
           ar.click();
@@ -132,7 +135,7 @@
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar&chart=pinch2", location.href);
+        const url = new URL("?view=ar&chart=planetBack1", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);
