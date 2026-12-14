@@ -67,30 +67,3 @@ export function surface(name, color) {
       }`,
   });
 }
-
-export function glow() {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext("2d"),
-    g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  for (const [t, c] of [
-    [0, "#fffad7"],
-    [0.31, "#ffc569"],
-    [0.38, "#ff902a77"],
-    [0.6, "#ff651c27"],
-    [1, "#ff551000"],
-  ])
-    g.addColorStop(t, c);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 256, 256);
-  const sprite = new T.Sprite(
-    new T.SpriteMaterial({
-      map: new T.CanvasTexture(canvas),
-      transparent: true,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
-  sprite.scale.setScalar(6.3);
-  return sprite;
-}

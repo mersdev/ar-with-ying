@@ -6,7 +6,7 @@ Experimental WebAR engine for flat natural images and faces. A local Rust compil
 
 ## Solar Atlas and browser modules
 
-[Follow the tutorial](https://mersdev.github.io/ar-with-ying/) · [Explore the planets](https://mersdev.github.io/ar-with-ying/examples/solar-atlas/) · [Example source](https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas)
+[Follow the tutorial](https://mersdev.github.io/ar-with-ying/examples/tutorial/) · [Explore the planets](https://mersdev.github.io/ar-with-ying/examples/solar-atlas/) · [Example source](https://github.com/mersdev/ar-with-ying/tree/main/examples/solar-atlas)
 
 Run `npm run site` after the setup below and serve dist with `npx vite preview`. The hosted SDK works without a bundler.
 

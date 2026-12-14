@@ -49,5 +49,14 @@ rewrite("dist/examples/solar-atlas/index.html", (html) =>
 );
 writeFileSync(
   "dist/index.html",
-  '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=./examples/tutorial/">',
+  `<!doctype html><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AR with Ying</title>
+  <script>
+    const mobile = matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    location.replace(mobile && !location.hash
+      ? "./examples/solar-atlas/?view=ar"
+      : "./examples/tutorial/" + location.hash);
+  </script>
+  <a href="./examples/tutorial/">Tutorial</a>`,
 );

@@ -7,12 +7,12 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <title>Solar Atlas · AR with Ying</title>
-    <link rel="stylesheet" href="./atlas.css?chart=telescope" />
+    <link rel="stylesheet" href="./atlas.css?view=orbit75" />
     <script type="importmap">
       {
         "imports": {
           "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-          "three/GLTFLoader": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js",
+          "three/addons/loaders/GLTFLoader.js": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js",
           "arwithying": "https://cdn.jsdelivr.net/npm/arwithying@0.1.2/index.js"
         }
       }
@@ -24,66 +24,110 @@
       <a href="../tutorial/" aria-label="Back to tutorial"
         >↖ <span>AR with Ying</span></a
       >
-      <a class="viewer-link" href="?view=ar&amp;chart=telescope">Explore in 3D</a>
+      <a class="viewer-link" href="?view=3d">Explore in 3D</a>
+      <div class="identity">
+        <h1>Solar Atlas</h1>
+        <button id="back" hidden>
+          <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>Solar system
+        </button>
+        <span role="status">Loading planets…</span>
+      </div>
       <button id="ar" disabled>Start AR</button>
     </header>
     <main>
-      <div id="intro">
-        <small>Field guide / 01</small>
-        <h1>Solar Atlas</h1>
-        <p>Choose a planet to explore.</p>
-      </div>
-      <div id="labels"></div>
-      <section id="card" hidden>
-        <small id="number"></small>
-        <h2></h2>
-        <p></p>
-        <button id="back">← Solar system</button>
-      </section>
       <section id="share" aria-label="Open Solar Atlas on your phone">
         <div>
           <small>AR with Ying / 01</small>
           <h2>Solar Atlas</h2>
           <p>
-            Scan this code with your phone and tap <strong>Start AR</strong>.
-            Point your phone at the telescope chart. Keep all four corners in view.
+            Scan this code with your phone and allow camera access. Point your
+            phone at the telescope chart. Keep all four corners in view.
           </p>
-          <a href="?view=ar&amp;chart=telescope"
+          <a href="?view=ar&amp;chart=orbit75"
             ><img id="qr" alt="Open Solar Atlas on your phone"
           /></a>
           <a href="./telescope.png" download>Download marker ↓</a>
         </div>
         <img src="./telescope.png" alt="Solar Atlas telescope tracking chart" />
       </section>
-      <div id="tools">
-        <button id="in" aria-label="Zoom in">+</button
-        ><button id="out" aria-label="Zoom out">−</button
-        ><button id="pause" aria-label="Pause motion">Ⅱ</button>
-      </div>
     </main>
     <footer>
-      <div role="status">Loading the solar system…</div>
-      <nav aria-label="Select a planet"></nav>
-      <div class="fine">
-        Illustrative sizes, distances and orbital speeds ·
-        <a href="./telescope.png">Download marker</a>
+      <button id="browse" aria-haspopup="dialog" aria-controls="picker">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="7" />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="11"
+            ry="3"
+            transform="rotate(-30 12 12)"
+          />
+        </svg>
+        Planets
+      </button>
+      <button
+        id="info"
+        hidden
+        aria-haspopup="dialog"
+        aria-controls="card"
+      ></button>
+      <div id="tools">
+        <button id="out" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
+        </button>
+        <button id="in" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>
+        </button>
+        <button id="pause" aria-label="Pause motion">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" /></svg>
+        </button>
       </div>
     </footer>
+    <dialog id="picker" aria-labelledby="planets-heading">
+      <form method="dialog">
+        <h2 id="planets-heading">Planets</h2>
+        <button>Close</button>
+      </form>
+      <nav aria-label="Select a planet"></nav>
+      <p>
+        Tap a planet to explore it. Drag to rotate or change the angle. Pinch to
+        zoom.
+      </p>
+      <p>
+        To anchor the system in AR, point your camera at the full telescope
+        chart.
+      </p>
+      <div class="links">
+        <a href="../tutorial/">Tutorial</a
+        ><a href="./telescope.png" download>Download marker</a>
+      </div>
+      <small>Sizes, distances and orbital speeds are illustrative</small>
+    </dialog>
+    <dialog id="card" aria-labelledby="planet-heading">
+      <form method="dialog">
+        <h2 id="planet-heading"></h2>
+        <button>Close</button>
+      </form>
+      <p></p>
+    </dialog>
     <script type="module">
-      const viewer =
-        new URLSearchParams(location.search).get("view") === "ar" ||
-        matchMedia("(max-width: 760px), (pointer: coarse)").matches;
-      if (viewer) {
+      const mode = new URLSearchParams(location.search).get("view");
+      const mobile = matchMedia(
+        "(max-width: 760px), (pointer: coarse)",
+      ).matches;
+      if (mobile || mode === "ar" || mode === "3d") {
         document.body.classList.add("viewer");
         try {
-          await import("./atlas.js?chart=telescope");
-          document.querySelector("#ar").disabled = false;
+          await import("./atlas.js?view=orbit75");
+          const ar = document.querySelector("#ar");
+          ar.disabled = false;
+          if (mode !== "3d") ar.click();
         } catch {
           document.querySelector("[role=status]").textContent =
             "Could not load Solar Atlas. Check your connection and reload.";
         }
       } else {
-        const url = new URL("?view=ar&chart=telescope", location.href);
+        const url = new URL("?view=ar&chart=orbit75", location.href);
         document.querySelector("#qr").src =
           "https://api.qrserver.com/v1/create-qr-code/?size=360x360&qzone=4&data=" +
           encodeURIComponent(url);
